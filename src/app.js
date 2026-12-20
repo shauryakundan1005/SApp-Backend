@@ -1,25 +1,61 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import helmet from "helmet";
+import { apiRateLimiter } from "./middlewares/rateLimiter.middleware.js";
+import { errorHandler } from "./middlewares/error.middleware.js";
+import { ApiError } from "./utils/ApiError.js";
+import { ApiResponse } from "./utils/ApiResponse.js";
+
+// Route imports
+import userRouter from "./routes/user.routes.js";
+import videoRouter from "./routes/video.routes.js";
+import subscriptionRouter from "./routes/subscription.routes.js";
+import likeRouter from "./routes/like.routes.js";
+import commentRouter from "./routes/comment.routes.js";
+import playlistRouter from "./routes/playlist.routes.js";
+import watchHistoryRouter from "./routes/watchHistory.routes.js";
+import dashboardRouter from "./routes/dashboard.routes.js";
 
 const app = express();
 
+app.use(helmet());
+
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN,
+    origin: process.env.CORS_ORIGIN || true,
     credentials: true,
   })
 );
 
+app.use("/api", apiRateLimiter);
 app.use(express.json({ limit: "16kb" }));
 app.use(express.urlencoded({ extended: true, limit: "16kb" }));
-app.use(express.static('public'))
+app.use(express.static("public"));
 app.use(cookieParser());
 
-//importing Routes
-import userRouter from "./routes/user.routes.js";
+// Health check
+app.get("/api/v1/health", (req, res) => {
+  res.status(200).json(new ApiResponse(200, { status: "ok" }, "Server is healthy"));
+});
 
+// Mount routes (keep /api/v1/user for backward compatibility alongside /api/v1/users)
 app.use("/api/v1/user", userRouter);
+app.use("/api/v1/users", userRouter);
+app.use("/api/v1/videos", videoRouter);
+app.use("/api/v1/subscriptions", subscriptionRouter);
+app.use("/api/v1/likes", likeRouter);
+app.use("/api/v1/comments", commentRouter);
+app.use("/api/v1/playlists", playlistRouter);
+app.use("/api/v1/history", watchHistoryRouter);
+app.use("/api/v1/dashboard", dashboardRouter);
 
+// 404 handler for unmatched routes
+app.use((req, res, next) => {
+  next(new ApiError(404, `Route not found: ${req.method} ${req.originalUrl}`));
+});
+
+// Centralized error handler
+app.use(errorHandler);
 
 export { app };

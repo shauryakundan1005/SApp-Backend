@@ -1,21 +1,16 @@
-import dotenv from "dotenv";
+import "dotenv/config";
 import connectDB from "./db/index.js";
 import { app } from "./app.js";
 
-dotenv.config({
-    path: "../.env"
-});
+const PORT = process.env.PORT || 8000;
 
 connectDB()
-.then(()=> {
-    const PORT = (process.env.PORT || 3000)
-    app.listen(PORT, ()=> {
-        console.log(`App is listening on PORT : ${PORT}`);
-    })
-})
-.catch((err)=>{
-    console.error(`ERROR : ${err}`);
-})
-
-
-
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`Server is running at port : ${PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.error("MongoDB connection failed:", err);
+    process.exit(1);
+  });
