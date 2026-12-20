@@ -44,7 +44,13 @@ app.use(express.urlencoded({ extended: true, limit: "16kb" }));
 app.use(express.static("public"));
 app.use(cookieParser());
 
-// Health check
+// Root & Health check (handles Render HEAD / and GET / probes)
+app.get("/", (req, res) => {
+  res
+    .status(200)
+    .json(new ApiResponse(200, { status: "ok" }, "SApp API is running"));
+});
+
 app.get("/api/v1/health", (req, res) => {
   res.status(200).json(new ApiResponse(200, { status: "ok" }, "Server is healthy"));
 });
