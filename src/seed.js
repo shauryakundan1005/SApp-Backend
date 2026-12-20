@@ -195,7 +195,7 @@ const SAMPLE_VIDEOS = [
     description: "Captured on my evening commute. Pure Tokyo vibes.",
     videoFile: VERIFIED_MP4_URLS[2],
     thumbnail:
-      "https://images.unsplash.com/photo-1503899036084-c55de92a4950?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=600&q=80",
     duration: 35,
     views: 76500,
     daysAgo: 2,
@@ -250,10 +250,11 @@ async function seed() {
         updatedAt: createdAt,
       });
       console.log(`Created video: ${v.title}`);
-    } else if (existing.videoFile !== v.videoFile) {
+    } else if (existing.videoFile !== v.videoFile || existing.thumbnail !== v.thumbnail) {
       existing.videoFile = v.videoFile;
+      existing.thumbnail = v.thumbnail;
       await existing.save();
-      console.log(`Updated video URL: ${v.title}`);
+      console.log(`Updated video media: ${v.title}`);
     }
     createdVideos.push(existing);
   }

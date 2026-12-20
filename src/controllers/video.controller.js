@@ -18,7 +18,8 @@ const ALLOWED_SORT_FIELDS = new Set(["createdAt", "views", "duration", "title"])
 // GET /api/v1/videos
 const getAllVideos = asyncHandler(async (req, res) => {
   const { page, limit } = parsePagination(req.query, { defaultLimit: 10 });
-  const { query, sortBy = "createdAt", sortType = "desc", userId } = req.query;
+  const { query, sortBy = "createdAt", sortType = "desc" } = req.query;
+  const userId = req.params?.userId || req.query.userId;
 
   const matchStage = {};
 
@@ -89,7 +90,6 @@ const getAllVideos = asyncHandler(async (req, res) => {
 
 // GET /api/v1/videos/user/:userId
 const getVideosByUser = asyncHandler(async (req, res) => {
-  req.query.userId = req.params.userId;
   return getAllVideos(req, res);
 });
 
