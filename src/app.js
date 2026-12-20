@@ -19,11 +19,21 @@ import dashboardRouter from "./routes/dashboard.routes.js";
 
 const app = express();
 
+app.set("trust proxy", 1);
 app.use(helmet());
+
+const allowedOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(",").map((o) => o.trim().replace(/\/$/, ""))
+  : [];
 
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN || true,
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new ApiError(403, `CORS blocked for origin: ${origin}`));
+    },
     credentials: true,
   })
 );

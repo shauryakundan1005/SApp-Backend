@@ -15,11 +15,14 @@ import {
   removeLocalFile,
 } from "../utils/cloudinary.js";
 
-const getCookieOptions = () => ({
-  httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "lax",
-});
+const getCookieOptions = () => {
+  const isProd = process.env.NODE_ENV === "production";
+  return {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd ? "none" : "lax",
+  };
+};
 
 const generateAccessAndRefreshTokens = async (userId) => {
   const user = await User.findById(userId);
