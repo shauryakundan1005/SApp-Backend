@@ -1,6 +1,6 @@
 import "dotenv/config";
 import mongoose from "mongoose";
-import { DB_NAME } from "./constants.js";
+import { pathToFileURL } from "url";
 import { User } from "./models/user.model.js";
 import { Video } from "./models/video.model.js";
 import { Comment } from "./models/comment.model.js";
@@ -213,11 +213,7 @@ const SAMPLE_VIDEOS = [
   },
 ];
 
-async function seed() {
-  const uri = `${process.env.MONGODB_URI}/${DB_NAME}`;
-  await mongoose.connect(uri);
-  console.log("Connected to MongoDB:", uri);
-
+export async function seedDatabase() {
   const userMap = new Map();
 
   for (const u of DEMO_USERS) {
@@ -319,10 +315,21 @@ async function seed() {
   }
 
   console.log("Seeding complete!");
-  await mongoose.disconnect();
 }
 
-seed().catch((err) => {
-  console.error("Seed error:", err);
-  process.exit(1);
-});
+const isDirectRun =
+  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+if (isDirectRun) {
+  mongoose
+    .connect(process.env.MONGODB_URI)
+    .then(async () => {
+      console.log("Connected to MongoDB");
+      await seedDatabase();
+      await mongoose.disconnect();
+    })
+    .catch((err) => {
+      console.error("Seed error:", err);
+      process.exit(1);
+    });
+}
