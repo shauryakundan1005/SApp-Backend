@@ -44,6 +44,11 @@ const errorHandler = (err, req, res, next) => {
     }
   }
 
+  console.error(
+    `[BACKEND ERROR] ${new Date().toISOString()} | ${req.method} ${req.originalUrl} | ${statusCode} - ${message}`,
+    statusCode >= 500 && err?.stack ? `\n${err.stack}` : ""
+  );
+
   return res.status(statusCode).json({
     success: false,
     message,
